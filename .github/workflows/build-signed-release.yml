@@ -35,7 +35,7 @@ jobs:
             platform: windows
             artifact: windows-x86_64
             bundles: nsis
-          - os: macos-15
+          - os: macos-14
             platform: macos
             artifact: macos-aarch64
             arch: aarch64
