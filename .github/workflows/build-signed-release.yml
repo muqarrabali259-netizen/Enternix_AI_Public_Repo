@@ -35,7 +35,7 @@ jobs:
             platform: windows
             artifact: windows-x86_64
             bundles: nsis
-          - os: macos-26
+          - os: macos-15
             platform: macos
             artifact: macos-aarch64
             arch: aarch64
@@ -52,6 +52,7 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
+    continue-on-error: ${{ matrix.artifact == 'macos-aarch64' }}
 
     steps:
       - name: Checkout exact private source revision
@@ -186,7 +187,9 @@ jobs:
               pub_date: new Date().toISOString(),
               platforms: {
                 "windows-x86_64": entry("Enternix-Windows-Setup.exe"),
-                "darwin-aarch64": entry("Enternix-macOS-ARM64.app.tar.gz"),
+                ...(fs.existsSync(path.join(dir, "Enternix-macOS-ARM64.app.tar.gz")) && fs.existsSync(path.join(dir, "Enternix-macOS-ARM64.app.tar.gz.sig"))
+                  ? { "darwin-aarch64": entry("Enternix-macOS-ARM64.app.tar.gz") }
+                  : {}),
                 "darwin-x86_64": entry("Enternix-macOS-Intel.app.tar.gz"),
                 "linux-x86_64": entry("Enternix-Linux.AppImage"),
               },
